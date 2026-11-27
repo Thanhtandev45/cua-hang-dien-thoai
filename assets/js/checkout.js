@@ -29,13 +29,21 @@ export async function initCheckoutPage(root = document.querySelector('#main')) {
       const currentCart = getCart();
       const items = currentCart.map(item => ({ variant_id: item.variant_id, quantity: item.quantity }));
       if (!items.length || invalid || JSON.stringify(currentCart) !== cartSignature) { setFormMessage(form, 'Giỏ hàng đã thay đổi. Vui lòng quay lại giỏ hàng và kiểm tra trước khi đặt hàng.'); return; }
-      const payload = { items, shipping: { name: data.get('name').trim(), phone: data.get('phone').trim(), address: data.get('address').trim(), note: data.get('note').trim() }, payment_method: 'cod' };
+      const payload = {
+    items,
+    shipping_name: data.get('name').trim(),
+    shipping_phone: data.get('phone').trim(),
+    shipping_address: data.get('address').trim(),
+    shipping_note: data.get('note').trim(),
+    payment_method: 'cod'
+};
       setPending(form, true);
       try {
         if (config.dataSource === 'api') {
           const session = await api.session();
           if (!session?.user?.id) throw Object.assign(new Error('Vui lòng đăng nhập trước khi xác nhận đặt hàng. Thông tin và giỏ hàng của bạn vẫn được giữ nguyên.'), { status: 401 });
         }
+        console.log("DỮ LIỆU ĐẶT HÀNG:", payload);
         const order = await api.createOrder(payload);
         if (!order || !order.id || !order.code) throw new Error('Chưa nhận được mã xác nhận hợp lệ từ hệ thống. Giỏ hàng vẫn được giữ nguyên.');
         // Remove only the submitted quantities; keep items added in another tab while awaiting the server.

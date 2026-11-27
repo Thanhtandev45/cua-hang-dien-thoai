@@ -16,7 +16,8 @@ const endpoints = Object.freeze({
   products: 'products.php', product: 'product.php', brands: 'brands.php',
   posts: 'posts.php', post: 'post.php', session: 'auth/session.php',
   login: 'auth/login.php', register: 'auth/register.php', logout: 'auth/logout.php',
-  orders: 'orders.php', order: 'order.php', contact: 'contact.php',
+  profile: 'auth/profile.php',
+  orders: 'orders.php', order: 'order.php', contact: 'contacts.php',
 });
 
 const fixtureCache = new Map();
@@ -177,10 +178,52 @@ export const api = Object.freeze({
     if (useMock()) unavailable();
     const result = await liveRequest(endpoints.logout, { method: 'POST', body: {} });
     csrfToken = null;
+    localStorage.clear();
     return result;
   },
   createOrder: async body => useMock() ? unavailable() : liveRequest(endpoints.orders, { method: 'POST', body }),
   getOrders: async (params = {}) => useMock() ? unavailable() : liveRequest(endpoints.orders, { params }),
   getOrder: async id => useMock() ? unavailable() : liveRequest(endpoints.order, { params: { id } }),
   sendContact: async body => useMock() ? unavailable() : liveRequest(endpoints.contact, { method: 'POST', body }),
+  getContacts: async () => useMock() ? unavailable() : liveRequest(endpoints.contact),
+  updateProfile: async body => useMock() ? unavailable() : liveRequest(endpoints.profile, { method: 'POST', body }),
 });
+
+// Tự động hiển thị nút chuyển hướng sang trang Admin trên header khi tài khoản có quyền admin
+if (typeof window !== 'undefined' && !useMock()) {
+  const initAdminNavButton = async () => {
+    try {
+      const data = await api.session();
+      if (data?.user?.role !== 'admin') return;
+
+      const injectButton = () => {
+        const header = document.getElementById('site-header');
+        if (!header || document.getElementById('nova-admin-nav-btn')) return;
+
+        const target = header.querySelector('.header-actions, .nav-actions, nav ul, nav, .container') || header.firstElementChild;
+        if (!target) return;
+
+        const adminLink = document.createElement('a');
+        adminLink.id = 'nova-admin-nav-btn';
+        adminLink.href = 'admin.html';
+        adminLink.textContent = 'Quản trị';
+        adminLink.style.cssText = 'display:inline-flex;align-items:center;padding:6px 14px;background:#153a68;color:#fff;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;margin-left:10px;white-space:nowrap;';
+        target.appendChild(adminLink);
+      };
+
+      injectButton();
+      const headerEl = document.getElementById('site-header');
+      if (headerEl) {
+        new MutationObserver(injectButton).observe(headerEl, { childList: true, subtree: true });
+      }
+    } catch {
+      // Bỏ qua nếu chưa đăng nhập
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAdminNavButton);
+  } else {
+    initAdminNavButton();
+  }
+}

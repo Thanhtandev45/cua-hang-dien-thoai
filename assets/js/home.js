@@ -9,22 +9,127 @@ export async function initHomePage(root) {
  <section class="section section-soft"><div class="container"><div class="section-heading"><div><h2>Ưu đãi đáng chú ý</h2><p>Thêm trải nghiệm, tiết kiệm hơn.</p></div><a class="button-link" href="products.html?on_sale=1">Tất cả ưu đãi ${icon('arrow-right',16)}</a></div><div id="home-sale">${loading(4)}</div></div></section>
  <section class="section container"><div class="section-heading"><div><h2>Góc công nghệ</h2><p>Câu chuyện, mẹo hay và cảm hứng mỗi ngày.</p></div><a class="button-link" href="news.html">Tất cả bài viết ${icon('arrow-right',16)}</a></div><div id="home-posts">${loading(3)}</div></section>`;
 
- const regions=[
-  [root.querySelector('#home-new'),()=>api.getProducts({is_new:1,per_page:4},{homeSection:'new'}),result=>`<div class="product-grid">${result.items.map(productCard).join('')}</div>`],
-  [root.querySelector('#home-sale'),()=>api.getProducts({on_sale:1,in_stock:1,sort:'price_asc',per_page:4},{homeSection:'sale'}),result=>`<div class="product-grid">${result.items.map(product=>productCard(product,{on_sale:1,in_stock:1})).join('')}</div>`],
-  [root.querySelector('#home-posts'),()=>api.getPosts({per_page:3}),result=>`<div class="news-grid">${result.items.map(postCard).join('')}</div>`],
- ];
- const loadRegion=async(element,fetcher,render)=>{ try { element.innerHTML=render(await fetcher()); } catch(error) { renderError(element,error,()=>loadRegion(element,fetcher,render)); } };
- const brandTask=(async()=>{ try {
-   const brands=await api.getBrands();
-   root.querySelector('#home-brands').innerHTML=brands.map(brand=>`<a class="brand-tile" href="products.html?brand=${encodeURIComponent(brand.slug)}"><span class="brand-wordmark ${escapeHTML(brand.slug)}">${escapeHTML(brand.name)}</span><small>Khám phá ngay</small></a>`).join('');
-   const tabs=root.querySelector('#home-tabs'); tabs.innerHTML=[{slug:'',name:'Tất cả'},...brands].map((brand,index)=>`<button role="tab" type="button" aria-controls="home-products" aria-selected="${index===0}" tabindex="${index===0 ? 0 : -1}" data-brand="${escapeHTML(brand.slug)}">${escapeHTML(brand.name)}</button>`).join('');
-   let requestId=0;
-   const loadFeatured=async brand=>{ const current=++requestId; const region=root.querySelector('#home-products'); region.innerHTML=loading(4); try { const result=await api.getProducts({brand,featured:1,per_page:4},{homeSection:'featured'}); if(current===requestId) region.innerHTML=`<div class="product-grid">${result.items.map(productCard).join('')}</div>`; } catch(error) { if(current===requestId) renderError(region,error,()=>loadFeatured(brand)); } };
-   const select=button=>{ tabs.querySelectorAll('button').forEach(tab=>{tab.setAttribute('aria-selected',String(tab===button));tab.tabIndex=tab===button?0:-1;}); loadFeatured(button.dataset.brand); };
-   tabs.addEventListener('click',event=>{ const button=event.target.closest('button'); if(button)select(button); });
-   tabs.addEventListener('keydown',event=>{ const buttons=[...tabs.querySelectorAll('button')]; let next=buttons.indexOf(document.activeElement); if(event.key==='ArrowRight')next=(next+1)%buttons.length;else if(event.key==='ArrowLeft')next=(next-1+buttons.length)%buttons.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=buttons.length-1;else return; event.preventDefault();buttons[next].focus();select(buttons[next]); });
-   await loadFeatured('');
- } catch(error) { renderError(root.querySelector('#home-products'),error); root.querySelector('#home-brands').textContent='Chưa tải được thương hiệu.'; } })();
- await Promise.allSettled([...regions.map(args=>loadRegion(...args)),brandTask]);
-}
+ const regions = [
+    [
+        root.querySelector('#home-new'),
+        () => api.getProducts({
+            is_new: 1,
+            per_page: 4
+        }),
+        result => `
+            <div class="product-grid">
+                ${result.items.map(productCard).join('')}
+            </div>
+        `
+    ],
+
+    [
+        root.querySelector('#home-sale'),
+        async () => {
+            const filters = {
+                on_sale: 1,
+                in_stock: 1,
+                sort: 'price_asc',
+                per_page: 4
+            };
+
+            const sale = await api.getProducts(filters);
+
+            const saleCards = (sale.items || [])
+                .map(product => productCard(product, filters))
+                .filter(Boolean);
+
+            if (saleCards.length) {
+                return {
+                    sale: true,
+                    cards: saleCards.slice(0, 4)
+                };
+            }
+
+            const suggested = await api.getProducts({
+                in_stock: 1,
+                sort: 'price_asc',
+                per_page: 4
+            });
+
+            let cards = (suggested.items || [])
+                .map(product => productCard(product, {
+                    in_stock: 1
+                }))
+                .filter(Boolean);
+
+            if (!cards.length) {
+                const all = await api.getProducts({
+                    per_page: 4
+                });
+
+                cards = (all.items || [])
+                    .map(product => productCard(product))
+                    .filter(Boolean);
+            }
+
+            return {
+                sale: false,
+                cards: cards.slice(0, 4)
+            };
+        },
+
+        result => {
+            const section = root
+                .querySelector('#home-sale')
+                .closest('section');
+
+            const heading = section.querySelector(
+                '.section-heading'
+            );
+
+            heading.querySelector('h2').textContent =
+                result.sale
+                    ? 'Ưu đãi đáng chú ý'
+                    : 'Gợi ý đáng chú ý';
+
+            heading.querySelector('p').textContent =
+                result.sale
+                    ? 'Thêm trải nghiệm, tiết kiệm hơn.'
+                    : 'Khám phá những lựa chọn phù hợp với nhu cầu của bạn.';
+
+            const link = heading.querySelector('a');
+
+            link.href = result.sale
+                ? 'products.html?on_sale=1'
+                : 'products.html';
+
+            link.innerHTML =
+                (result.sale
+                    ? 'Tất cả ưu đãi'
+                    : 'Xem tất cả điện thoại')
+                + ' ' + icon('arrow-right', 16);
+
+            return result.cards.length
+                ? `<div class="product-grid">
+                    ${result.cards.join('')}
+                   </div>`
+                : `<div class="notice">
+                    Chưa có sản phẩm để hiển thị.
+                    <a href="products.html">
+                        Khám phá cửa hàng
+                    </a>
+                   </div>`;
+        }
+    ],
+
+    [
+        root.querySelector('#home-posts'),
+        () => api.getPosts({ per_page: 3 }),
+        result => result.items?.length
+            ? `<div class="news-grid">
+                ${result.items.map(postCard).join('')}
+               </div>`
+            : `<div class="notice">
+                Chưa có bài viết mới.
+                <a href="news.html">
+                    Khám phá Góc công nghệ
+                </a>
+               </div>`
+    ]
+];

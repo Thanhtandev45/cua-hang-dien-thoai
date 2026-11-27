@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị hệ thống - Nova Mobile</title>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --danger: #dc2626;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: #111827;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header a {
+      color: #93c5fd;
+      text-decoration: none;
+      margin-right: 16px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      margin-top: 4px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      display: block;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f9fafb;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-admin {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge-user {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .badge-open {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .badge-replied {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .alert-err {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .alert-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* Chọn ảnh sản phẩm */
+
+    .image-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .image-picker-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .image-picker-actions select {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .image-picker-actions button {
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+
+    .image-picker-note {
+      font-size: 12px;
+      font-weight: 400;
+      color: #6b7280;
+      overflow-wrap: anywhere;
+    }
+
+    .image-preview {
+      margin-top: 4px;
+      width: 100%;
+      height: 136px;
+      padding: 8px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f9fafb;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div>
+      <strong>Nova Mobile Admin</strong>
+    </div>
+
+    <div>
+      <a href="index.html">← Về cửa hàng</a>
+
+      <span id="adminName" style="margin-right:12px;"></span>
+
+      <button id="btnLogout" class="btn btn-sm btn-danger hidden">
+        Đăng xuất
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <div id="globalMsg" class="alert hidden"></div>
+
+    <!-- ĐĂNG NHẬP ADMIN -->
+
+    <div id="loginBox" class="card hidden"
+         style="max-width:420px; margin:40px auto;">
+
+      <h2 style="margin-top:0;">Đăng nhập Quản trị viên</h2>
+
+      <form id="adminLoginForm">
+
+        <div style="margin-bottom:12px;">
+          <label>
+            Email Admin
+            <input type="email"
+                   id="loginEmail"
+                   value="admin@novamobile.vn"
+                   required>
+          </label>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label>
+            Mật khẩu
+            <input type="password"
+                   id="loginPass"
+                   placeholder="Nhập mật khẩu..."
+                   required>
+          </label>
+        </div>
+
+        <button type="submit" class="btn" style="width:100%;">
+          Đăng nhập
+        </button>
+
+      </form>
+    </div>
+
+    <!-- KHU VỰC QUẢN TRỊ -->
+
+    <div id="adminApp" class="hidden">
+
+      <div class="tabs">
+
+        <button class="tab-btn active" data-tab="products">
+          Sản phẩm
+        </button>
+
+        <button class="tab-btn" data-tab="users">
+          Tài khoản
+        </button>
+
+        <button class="tab-btn" data-tab="contacts">
+          Yêu cầu hỗ trợ
+        </button>
+
+        <button class="tab-btn" data-tab="orders">
+          Đơn hàng
+        </button>
+
+      </div>
+
+      <!-- TAB 1: SẢN PHẨM -->
+
+      <section id="tab-products">
+
+        <div class="card">
+
+          <h3 style="margin-top:0;">Thêm sản phẩm mới</h3>
+
+          <form id="addProductForm">
+
+            <div class="grid-2">
+
+              <label>
+                Tên sản phẩm
+                <input type="text" name="name" required>
+              </label>
+
+              <label>
+                Hãng
+                <select name="brand_id" id="brandSelect"></select>
+              </label>
+
+              <label>
+                Giá bán (VNĐ)
+                <input type="number" name="price" required>
+              </label>
+
+              <label>
+                Giá gốc (VNĐ)
+                <input type="number" name="original_price">
+              </label>
+
+              <label>
+                Màu sắc
+                <input type="text" name="color" value="Titan đen">
+              </label>
+
+              <label>
+                Dung lượng
+                <input type="text" name="storage" value="256GB">
+              </label>
+
+              <label>
+                Tồn kho
+                <input type="number" name="stock" value="10">
+              </label>
+
+              <!-- CHỌN ẢNH TỪ ASSETS -->
+
+              <div class="image-picker">
+
+                <label for="assetImageSelect">
+                  Chọn ảnh trong assets/images
+                </label>
+
+                <div class="image-picker-actions">
+
+                  <select id="assetImageSelect"
+                          aria-describedby="assetImageStatus"
+                          disabled>
+
+                    <option value="">
+                      Đang tải danh sách ảnh...
+                    </option>
+
+                  </select>
+
+                  <button type="button"
+                          class="btn btn-sm"
+                          id="refreshAssetImages">
+                    Tải lại
+                  </button>
+
+                </div>
+
+                <label for="productImagePath">
+                  Đường dẫn ảnh (có thể nhập thủ công)
+                </label>
+
+                <input type="text"
+                       id="productImagePath"
+                       name="image"
+                       value="assets/images/apple-titanium.svg"
+                       autocomplete="off">
+
+                <small id="assetImageStatus"
+                       class="image-picker-note"
+                       aria-live="polite"></small>
+
+                <img id="productImagePreview"
+                     class="image-preview hidden"
+                     alt="Xem trước ảnh sản phẩm">
+
+              </div>
+
+            </div>
+
+            <div style="margin-top:12px;">
+
+              <label>
+                Mô tả ngắn
+                <textarea name="summary" rows="2"></textarea>
+              </label>
+
+            </div>
+
+            <button type="submit"
+                    class="btn"
+                    style="margin-top:12px;">
+              + Thêm sản phẩm
+            </button>
+
+          </form>
+
+        </div>
+
+        <div class="card">
+
+          <h3 style="margin-top:0;">Danh sách sản phẩm</h3>
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tên sản phẩm</th>
+                <th>Hãng</th>
+                <th>Giá từ</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+
+            <tbody id="productTableBody"></tbody>
+          </table>
+
+        </div>
+
+      </section>
+
+      <!-- TAB 2: TÀI KHOẢN -->
+
+      <section id="tab-users" class="hidden">
+
+        <div class="card">
+
+          <h3 style="margin-top:0;">Tạo tài khoản mới</h3>
+
+          <form id="addUserForm">
+
+            <div class="grid-2">
+
+              <label>
+                Họ tên
+                <input type="text" name="name" required>
+              </label>
+
+              <label>
+                Email
+                <input type="email" name="email" required>
+              </label>
+
+              <label>
+                Số điện thoại
+                <input type="text" name="phone" required>
+              </label>
+
+              <label>
+                Mật khẩu
+                <input type="password"
+                       name="password"
+                       minlength="6"
+                       required>
+              </label>
+
+              <label>
+                Phân quyền
+
+                <select name="role">
+                  <option value="user">Người dùng (User)</option>
+                  <option value="admin">Quản trị viên (Admin)</option>
+                </select>
+
+              </label>
+
+            </div>
+
+            <button type="submit"
+                    class="btn"
+                    style="margin-top:12px;">
+              + Tạo tài khoản
+            </button>
+
+          </form>
+
+        </div>
+
+        <div class="card">
+
+          <h3 style="margin-top:0;">Danh sách tài khoản</h3>
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Họ tên</th>
+                <th>Email</th>
+                <th>SĐT</th>
+                <th>Quyền</th>
+              </tr>
+            </thead>
+
+            <tbody id="userTableBody"></tbody>
+          </table>
+
+        </div>
+
+      </section>
+
+      <!-- TAB 3: HỖ TRỢ -->
+
+      <section id="tab-contacts" class="hidden">
+
+        <div class="card">
+
+          <h3 style="margin-top:0;">
+            Yêu cầu hỗ trợ từ khách hàng
+          </h3>
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Khách hàng</th>
+                <th>Nội dung</th>
+                <th>Trạng thái</th>
+                <th>Hồi đáp của Admin</th>
+              </tr>
+            </thead>
+
+            <tbody id="contactTableBody"></tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+      <!-- TAB 4: ĐƠN HÀNG -->
+
+      <section id="tab-orders" class="hidden">
+
+        <div class="card">
+
+          <h3 style="margin-top:0;">
+            Quản lý Đơn hàng & Thanh toán
+          </h3>
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Mã đơn / Ngày</th>
+                <th>Khách hàng</th>
+                <th>Sản phẩm</th>
+                <th>Tổng tiền & PTTT</th>
+                <th>Cập nhật trạng thái</th>
+              </tr>
+            </thead>
+
+            <tbody id="orderTableBody"></tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    let csrfToken = '';
+
+    // HIỂN THỊ THÔNG BÁO
+
+    function showMsg(text, isError = false) {
+      const el = document.getElementById('globalMsg');
+
+      el.textContent = text;
+      el.className = 'alert ' + (isError ? 'alert-err' : 'alert-ok');
+      el.classList.remove('hidden');
+
+      setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    // GỌI API
+
+    async function apiCall(path, method = 'GET', body = null) {
+
+      const opts = {
+        method,
+        headers: {
+          'Accept': 'application/json'
+        }
+      };
+
+      if (method !== 'GET') {
+
+        opts.headers['Content-Type'] = 'application/json';
+        opts.headers['X-CSRF-Token'] = csrfToken;
+
+        if (body) {
+          opts.body = JSON.stringify(body);
+        }
+      }
+
+      const res = await fetch('./api/' + path, opts);
+      const json = await res.json();
+
+      if (!res.ok || !json.success) {
+        throw new Error(
+          json.error ? json.error.message : 'Có lỗi xảy ra.'
+        );
+      }
+
+      return json.data;
+    }
+
+    // KHỞI TẠO ADMIN
+
+    async function init() {
+
+      try {
+
+        const session = await apiCall('auth/session.php');
+
+        csrfToken = session.csrf_token;
+
+        if (session.user && session.user.role === 'admin') {
+
+          document.getElementById('loginBox')
+            .classList.add('hidden');
+
+          document.getElementById('adminApp')
+            .classList.remove('hidden');
+
+          document.getElementById('btnLogout')
+            .classList.remove('hidden');
+
+          document.getElementById('adminName').textContent =
+            'Xin chào, ' + session.user.name;
+
+          await Promise.all([
+            loadBrands(),
+            loadProducts(),
+            loadUsers(),
+            loadContacts(),
+            loadOrders(),
+            loadAssetImages()
+          ]);
+
+        } else {
+
+          document.getElementById('loginBox')
+            .classList.remove('hidden');
+
+          document.getElementById('adminApp')
+            .classList.add('hidden');
+        }
+
+      } catch (e) {
+
+        showMsg(e.message, true);
+      }
+    }
+
+    // ĐĂNG NHẬP
+
+    document.getElementById('adminLoginForm')
+      .addEventListener('submit', async (e) => {
+
+        e.preventDefault();
+
+        try {
+
+          const data = await apiCall('auth/login.php', 'POST', {
+
+            email: document.getElementById('loginEmail').value,
+
+            password: document.getElementById('loginPass').value
+
+          });
+
+          if (data.user.role !== 'admin') {
+
+            showMsg(
+              'Tài khoản này không có quyền Quản trị viên.',
+              true
+            );
+
+            return;
+          }
+
+          csrfToken = data.csrf_token;
+
+          init();
+
+        } catch (err) {
+
+          showMsg(err.message, true);
+        }
+      });
+
+    // ĐĂNG XUẤT
+
+    document.getElementById('btnLogout')
+      .addEventListener('click', async () => {
+
+        await apiCall('auth/logout.php', 'POST');
+
+        location.reload();
+      });
+
+    // CHUYỂN TAB
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+
+      btn.addEventListener('click', () => {
+
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('active');
+        });
+
+        btn.classList.add('active');
+
+        ['products', 'users', 'contacts', 'orders']
+          .forEach(t => {
+
+            document.getElementById('tab-' + t)
+              .classList.toggle('hidden', t !== btn.dataset.tab);
+
+          });
+      });
+    });
+
+    // CHỌN ẢNH TỪ ASSETS/IMAGES
+
+    const assetImageSelect =
+      document.getElementById('assetImageSelect');
+
+    const productImagePath =
+      document.getElementById('productImagePath');
+
+    const productImagePreview =
+      document.getElementById('productImagePreview');
+
+    const assetImageStatus =
+      document.getElementById('assetImageStatus');
+
+    const refreshAssetImages =
+      document.getElementById('refreshAssetImages');
+
+    function isAssetImage(path) {
+
+      if (
+        typeof path !== 'string' ||
+        !path.startsWith('assets/images/')
+      ) {
+        return false;
+      }
+
+      try {
+
+        const segments = path.split('/')
+          .map(part => decodeURIComponent(part));
+
+        if (segments.some(part =>
+          !part ||
+          part === '.' ||
+          part === '..' ||
+          /[\\/]/.test(part)
+        )) {
+          return false;
+        }
+
+        return /\.(jpe?g|png|webp|svg|gif|avif|bmp)$/i
+          .test(segments[segments.length - 1]);
+
+      } catch (err) {
+
+        return false;
+      }
+    }
+
+    // XEM TRƯỚC ẢNH
+
+    function updateProductImagePreview() {
+
+      const path = productImagePath.value.trim();
+
+      assetImageSelect.value =
+        Array.from(assetImageSelect.options)
+          .some(option => option.value === path)
+          ? path
+          : '';
+
+      if (isAssetImage(path)) {
+
+        productImagePreview.classList.remove('hidden');
+
+        productImagePreview.src = path.split('/')
+          .map(part =>
+            encodeURIComponent(decodeURIComponent(part))
+          )
+          .join('/');
+
+      } else {
+
+        productImagePreview.classList.add('hidden');
+
+        productImagePreview.removeAttribute('src');
+      }
+    }
+
+    productImagePreview.addEventListener('error', () => {
+
+      productImagePreview.classList.add('hidden');
+
+    });
+
+    // TẢI DANH SÁCH ẢNH TỪ PHP
+
+    async function loadAssetImages() {
+
+      refreshAssetImages.disabled = true;
+
+      assetImageSelect.disabled = true;
+
+      assetImageStatus.textContent = 'Đang tải ảnh...';
+
+      try {
+
+        const images = await apiCall('admin/images.php');
+
+        if (!Array.isArray(images)) {
+
+          throw new Error('Danh sách ảnh không hợp lệ.');
+        }
+
+        const available = images.filter(isAssetImage);
+
+        assetImageSelect.replaceChildren(
+          new Option('— Chọn ảnh —', '')
+        );
+
+        for (const path of available) {
+
+          const label = decodeURIComponent(
+            path.slice('assets/images/'.length)
+          );
+
+          assetImageSelect.add(
+            new Option(label, path)
+          );
+        }
+
+        if (
+          available.length &&
+          (
+            !productImagePath.value.trim() ||
+            (
+              productImagePath.value === productImagePath.defaultValue &&
+              !available.includes(productImagePath.value)
+            )
+          )
+        ) {
+          productImagePath.value = available[0];
+        }
+
+        assetImageSelect.disabled = !available.length;
+
+        assetImageStatus.textContent = available.length
+          ? available.length + ' ảnh có sẵn. Chọn ảnh để xem trước.'
+          : 'Chưa có ảnh trong assets/images/. Hãy thêm ảnh rồi bấm Tải lại.';
+
+      } catch (err) {
+
+        assetImageStatus.textContent =
+          'Không tải được danh sách ảnh. Kiểm tra api/admin/images.php hoặc nhập đường dẫn thủ công.';
+
+      } finally {
+
+        refreshAssetImages.disabled = false;
+
+        updateProductImagePreview();
+      }
+    }
+
+    // XỬ LÝ CHỌN ẢNH
+
+    assetImageSelect.addEventListener('change', () => {
+
+      if (assetImageSelect.value) {
+
+        productImagePath.value = assetImageSelect.value;
+      }
+
+      updateProductImagePreview();
+    });
+
+    productImagePath.addEventListener(
+      'input',
+      updateProductImagePreview
+    );
+
+    refreshAssetImages.addEventListener(
+      'click',
+      loadAssetImages
+    );
+
+    document.getElementById('addProductForm')
+      .addEventListener('reset', () => {
+
+        setTimeout(() => {
+
+          const available = Array.from(assetImageSelect.options)
+            .map(option => option.value)
+            .filter(Boolean);
+
+          if (
+            available.length &&
+            !available.includes(productImagePath.value)
+          ) {
+            productImagePath.value = available[0];
+          }
+
+          updateProductImagePreview();
+
+        }, 0);
+      });
+
+    // TẢI DANH SÁCH HÃNG
+
+    async function loadBrands() {
+
+      const brands = await apiCall('brands.php');
+
+      document.getElementById('brandSelect').innerHTML =
+        brands.map(b => `
+          <option value="${b.id}">
+            ${b.name}
+          </option>
+        `).join('');
+    }
+
+    // TẢI DANH SÁCH SẢN PHẨM
+
+    async function loadProducts() {
+
+      const data = await apiCall('products.php?per_page=50');
+
+      document.getElementById('productTableBody').innerHTML =
+        data.items.map(p => {
+
+          const price = p.variants[0]
+            ? p.variants[0].price.toLocaleString('vi-VN') + 'đ'
+            : '—';
+
+          return `
+            <tr>
+
+              <td>${p.id}</td>
+
+              <td><strong>${p.name}</strong></td>
+
+              <td>${p.brand.name}</td>
+
+              <td>${price}</td>
+
+              <td>
+                <button class="btn btn-sm btn-danger"
+                        onclick="deleteProduct(${p.id})">
+                  Xóa
+                </button>
+              </td>
+
+            </tr>
+          `;
+
+        }).join('');
+    }
+
+    // THÊM SẢN PHẨM
+
+    document.getElementById('addProductForm')
+      .addEventListener('submit', async (e) => {
+
+        e.preventDefault();
+
+        const fd = new FormData(e.target);
+
+        const payload = Object.fromEntries(fd.entries());
+
+        payload.image = productImagePath.value.trim();
+
+        // Không gửi Base64 vào cơ sở dữ liệu.
+
+        if (/^data:/i.test(payload.image)) {
+
+          return showMsg(
+            'Vui lòng chọn ảnh hoặc nhập đường dẫn ảnh, không dùng dữ liệu Base64.',
+            true
+          );
+        }
+
+        try {
+
+          await apiCall(
+            'admin/products.php',
+            'POST',
+            payload
+          );
+
+          e.target.reset();
+
+          showMsg('Đã thêm sản phẩm thành công!');
+
+          loadProducts();
+
+        } catch (err) {
+
+          showMsg(err.message, true);
+        }
+      });
+
+    // XÓA SẢN PHẨM
+
+    async function deleteProduct(id) {
+
+      if (!confirm('Bạn có chắc muốn xóa sản phẩm #' + id + '?')) {
+        return;
+      }
+
+      try {
+
+        await apiCall('admin/products.php', 'POST', {
+          action: 'delete',
+          id
+        });
+
+        showMsg('Đã xóa sản phẩm.');
+
+        loadProducts();
+
+      } catch (err) {
+
+        showMsg(err.message, true);
+      }
+    }
+
+    // TẢI DANH SÁCH TÀI KHOẢN
+
+    async function loadUsers() {
+
+      const users = await apiCall('admin/users.php');
+
+      document.getElementById('userTableBody').innerHTML =
+        users.map(u => `
+
+          <tr>
+
+            <td>${u.id}</td>
+
+            <td>${u.name}</td>
+
+            <td>${u.email}</td>
+
+            <td>${u.phone}</td>
+
+            <td>
+              <span class="badge ${u.role === 'admin' ? 'badge-admin' : 'badge-user'}">
+                ${u.role}
+              </span>
+            </td>
+
+          </tr>
+
+        `).join('');
+    }
+
+    // TẠO TÀI KHOẢN
+
+    document.getElementById('addUserForm')
+      .addEventListener('submit', async (e) => {
+
+        e.preventDefault();
+
+        const fd = new FormData(e.target);
+
+        try {
+
+          await apiCall(
+            'admin/users.php',
+            'POST',
+            Object.fromEntries(fd.entries())
+          );
+
+          e.target.reset();
+
+          showMsg('Đã tạo tài khoản mới!');
+
+          loadUsers();
+
+        } catch (err) {
+
+          showMsg(err.message, true);
+        }
+      });
+
+    // TẢI YÊU CẦU HỖ TRỢ
+
+    async function loadContacts() {
+
+      const list = await apiCall('contacts.php');
+
+      document.getElementById('contactTableBody').innerHTML =
+        list.map(c => `
+
+          <tr>
+
+            <td>
+              <strong>${c.name}</strong><br>
+              <small>${c.email} | ${c.phone}</small>
+            </td>
+
+            <td>
+              <strong>[${c.subject}]</strong><br>
+              ${c.message}
+            </td>
+
+            <td>
+              <span class="badge ${c.status === 'replied' ? 'badge-replied' : 'badge-open'}">
+                ${c.status === 'replied' ? 'Đã trả lời' : 'Chờ xử lý'}
+              </span>
+            </td>
+
+            <td>
+
+              <textarea id="reply-${c.id}"
+                        rows="2"
+                        placeholder="Nhập câu trả lời...">${c.admin_reply || ''}</textarea>
+
+              <button class="btn btn-sm"
+                      style="margin-top:6px;"
+                      onclick="replyContact(${c.id})">
+                Gửi hồi đáp
+              </button>
+
+            </td>
+
+          </tr>
+
+        `).join('');
+    }
+
+    // TRẢ LỜI KHÁCH HÀNG
+
+    async function replyContact(id) {
+
+      const reply = document.getElementById('reply-' + id)
+        .value.trim();
+
+      if (!reply) {
+
+        return showMsg(
+          'Vui lòng nhập nội dung hồi đáp.',
+          true
+        );
+      }
+
+      try {
+
+        await apiCall('admin/reply_contact.php', 'POST', {
+          id,
+          admin_reply: reply
+        });
+
+        showMsg('Đã gửi hồi đáp cho khách hàng!');
+
+        loadContacts();
+
+      } catch (err) {
+
+        showMsg(err.message, true);
+      }
+    }
+
+    // TẢI DANH SÁCH ĐƠN HÀNG
+
+    async function loadOrders() {
+
+      const orders = await apiCall('orders.php');
+
+      document.getElementById('orderTableBody').innerHTML =
+        orders.map(o => {
+
+          const itemsHtml = o.items.map(i =>
+            `• ${i.product_name} (${i.color}/${i.storage}) x${i.quantity}`
+          ).join('<br>');
+
+          const pMethod = o.payment_method === 'bank_transfer'
+            ? 'Chuyển khoản'
+            : 'COD (Tiền mặt)';
+
+          return `
+
+            <tr>
+
+              <td>
+                <strong>${o.code}</strong><br>
+                <small>${o.created_at}</small>
+              </td>
+
+              <td>
+                ${o.shipping_name}<br>
+                <small>${o.shipping_phone}</small><br>
+                <small>${o.shipping_address}</small>
+              </td>
+
+              <td>
+                <small>${itemsHtml}</small>
+              </td>
+
+              <td>
+                <strong>${o.total.toLocaleString('vi-VN')}đ</strong><br>
+                <small>${pMethod}</small>
+              </td>
+
+              <td>
+
+                <select id="ostatus-${o.id}"
+                        style="margin-bottom:6px;">
+
+                  <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>
+                    Chờ xác nhận
+                  </option>
+
+                  <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>
+                    Đã xác nhận
+                  </option>
+
+                  <option value="shipping" ${o.status === 'shipping' ? 'selected' : ''}>
+                    Đang giao
+                  </option>
+
+                  <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>
+                    Đã giao
+                  </option>
+
+                  <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>
+                    Đã hủy
+                  </option>
+
+                </select>
+
+                <select id="opay-${o.id}"
+                        style="margin-bottom:6px;">
+
+                  <option value="unpaid" ${o.payment_status === 'unpaid' ? 'selected' : ''}>
+                    Chưa thanh toán
+                  </option>
+
+                  <option value="paid" ${o.payment_status === 'paid' ? 'selected' : ''}>
+                    Đã thanh toán
+                  </option>
+
+                </select>
+
+                <button class="btn btn-sm"
+                        onclick="updateOrder(${o.id})">
+                  Lưu
+                </button>
+
+              </td>
+
+            </tr>
+
+          `;
+
+        }).join('');
+    }
+
+    // CẬP NHẬT ĐƠN HÀNG
+
+    async function updateOrder(id) {
+
+      const status = document.getElementById('ostatus-' + id)
+        .value;
+
+      const payment_status =
+        document.getElementById('opay-' + id).value;
+
+      try {
+
+        await apiCall('admin/orders.php', 'POST', {
+          id,
+          status,
+          payment_status
+        });
+
+        showMsg('Đã cập nhật đơn hàng #' + id);
+
+        loadOrders();
+
+      } catch (err) {
+
+        showMsg(err.message, true);
+      }
+    }
+
+    init();
+
+  </script>
+
+</body>
+</html>
